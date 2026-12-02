@@ -16,5 +16,5 @@ export default {
   readMore: "Read More →",
   postFooter: null,
   darkMode: false,
-  navs: [],
+  navs: [{ name: "Cuentos", url: "/cuentos" }],
 };

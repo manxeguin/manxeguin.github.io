@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Los 3 Cerditos y el Lobo Feroz — Cuento Pop-Up 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3 Cerditos">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#d8cfa4">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="icon" type="image/png" href="./assets/icon-192.png">
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #d8cfa4;
+    font-family: 'Nunito', 'Rounded Mplus 1c', system-ui, -apple-system, sans-serif;
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  canvas {
+    display: block;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  body.capture-mode .hud-layer,
+  body.capture-mode #loader-overlay,
+  body.capture-mode #rotate-overlay,
+  body.capture-mode #tap-hint {
+    display: none !important;
+  }
+
+  /* ---- Pantalla "Gira el móvil a Horizontal (Landscape)" cuando está en Portrait ---- */
+  #rotate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: radial-gradient(circle at 50% 45%, #fff5f5 0%, #e5cfa8 100%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 28px;
+    text-align: center;
+  }
+  @media (orientation: portrait) {
+    #rotate-overlay {
+      display: flex;
+    }
+  }
+
+  .rotate-card {
+    background: #fffdf6;
+    border: 4px solid #8a3324;
+    border-radius: 32px;
+    padding: 28px 26px;
+    max-width: 320px;
+    box-shadow: 0 12px 0 rgba(138, 51, 36, 0.22), 0 18px 36px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .rotate-mascot {
+    font-size: 64px;
+    line-height: 1;
+  }
+
+  .rotate-phone-stage {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rotate-phone-box {
+    width: 54px;
+    height: 92px;
+    border: 5px solid #4a2c14;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffab91 0%, #ff7043 100%);
+    position: relative;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    animation: phoneToLandscape 1.9s infinite ease-in-out;
+  }
+  .rotate-phone-box::after {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    width: 14px;
+    height: 4px;
+    border-radius: 99px;
+    background: #4a2c14;
+  }
+  @keyframes phoneToLandscape {
+    0%, 18% { transform: rotate(0deg) scale(1); }
+    55%, 82% { transform: rotate(-90deg) scale(1.06); }
+    100% { transform: rotate(0deg) scale(1); }
+  }
+
+  .rotate-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    color: #3d2210;
+    line-height: 1.2;
+  }
+
+  .rotate-sub {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #6b4324;
+    line-height: 1.35;
+  }
+
+  /* ---- Pantalla de Carga Infantil (Loader) ---- */
+  #loader-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: radial-gradient(circle at 50% 45%, #fff5f5 0%, #e8d4b4 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    cursor: pointer;
+  }
+  #loader-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.04);
+  }
+
+  #loader-mascot {
+    font-size: 92px;
+    line-height: 1;
+    filter: drop-shadow(0 10px 14px rgba(58, 36, 18, 0.22));
+    animation: mascotBounce 0.75s infinite alternate ease-in-out;
+  }
+  @keyframes mascotBounce {
+    0% { transform: translateY(0) scale(1.03, 0.97) rotate(-4deg); }
+    100% { transform: translateY(-22px) scale(0.97, 1.04) rotate(4deg); }
+  }
+
+  #loader-bar-wrap {
+    width: min(320px, 72%);
+    height: 28px;
+    background: #fffdf5;
+    border: 4px solid #8a3324;
+    border-radius: 999px;
+    padding: 3px;
+    box-shadow: 0 6px 0 rgba(138, 51, 36, 0.25);
+    overflow: hidden;
+  }
+  #loader-bar-fill {
+    width: 10%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff7043 0%, #d84315 100%);
+    border-radius: 999px;
+    transition: width 0.18s ease;
+  }
+
+  /* ---- HUD Minimalista de Iconos (0% Texto, pensado para 3 años) ---- */
+  .hud-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .icon-btn {
+    pointer-events: auto;
+    appearance: none;
+    border: 3.5px solid #5c3818;
+    background: rgba(255, 250, 235, 0.94);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #5c3818, 0 8px 18px rgba(0, 0, 0, 0.2);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    padding: 0;
+    line-height: 1;
+  }
+  .icon-btn:active {
+    transform: translateY(3px) scale(0.95);
+    box-shadow: 0 2px 0 #5c3818;
+  }
+
+  #btn-switch-story {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 56px;
+    height: 56px;
+    font-size: 30px;
+    background: #fff9c4;
+    border-color: #e65100;
+    box-shadow: 0 4px 0 #e65100, 0 6px 14px rgba(0,0,0,0.18);
+  }
+
+  #page-dots {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    pointer-events: auto;
+    background: rgba(255, 248, 228, 0.78);
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2.5px solid rgba(92, 56, 24, 0.35);
+    backdrop-filter: blur(4px);
+  }
+  .page-dot {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 3px solid #7a4b24;
+    background: #fff9e6;
+    font-size: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #7a4b24;
+    transition: transform 0.18s ease, background 0.18s ease;
+    padding: 0;
+  }
+  .page-dot.current {
+    background: #ff7043;
+    border-color: #872000;
+    box-shadow: 0 3px 0 #872000;
+    transform: scale(1.18);
+  }
+
+  #top-right-controls {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: flex;
+    gap: 10px;
+  }
+  #btn-voice, #btn-music {
+    width: 52px;
+    height: 52px;
+    font-size: 25px;
+  }
+  #btn-voice {
+    background: #e1f5fe;
+    border-color: #0277bd;
+    box-shadow: 0 4px 0 #0277bd, 0 6px 14px rgba(0,0,0,0.18);
+  }
+  #btn-music {
+    background: #f3e5f5;
+    border-color: #7b1fa2;
+    box-shadow: 0 4px 0 #7b1fa2, 0 6px 14px rgba(0,0,0,0.18);
+  }
+
+  .nav-arrow {
+    position: absolute;
+    top: 52%;
+    transform: translateY(-50%);
+    width: 68px;
+    height: 68px;
+    font-size: 32px;
+    color: #4a2c14;
+    background: rgba(255, 245, 215, 0.92);
+  }
+  .nav-arrow:active {
+    transform: translateY(calc(-50% + 3px)) scale(0.95);
+  }
+  #btn-prev { left: 16px; }
+  #btn-next { right: 16px; }
+
+  #tap-hint {
+    position: fixed;
+    left: 48%;
+    top: 62%;
+    transform: translate(-50%, -50%);
+    font-size: 54px;
+    pointer-events: none;
+    z-index: 15;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.28));
+    animation: handTap 1.1s infinite ease-in-out;
+    transition: opacity 0.25s ease;
+  }
+  #tap-hint.hidden {
+    opacity: 0;
+  }
+  @keyframes handTap {
+    0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    50% { transform: translate(-55%, -62%) scale(0.86) rotate(-12deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Pantalla que fuerza al usuario a girar físicamente el móvil a Landscape antes de cargar/jugar -->
+<div id="rotate-overlay">
+  <div class="rotate-card">
+    <div class="rotate-mascot">🐷</div>
+    <div class="rotate-phone-stage">
+      <div class="rotate-phone-box">🔄</div>
+    </div>
+    <h2 class="rotate-title">¡Gira el móvil en horizontal!</h2>
+    <p class="rotate-sub">Pon el teléfono tumbado para abrir el cuento pop-up</p>
+  </div>
+</div>
+
+<!-- Pantalla de carga inmediata en Landscape -->
+<div id="loader-overlay">
+  <div id="loader-mascot">🐷</div>
+  <div id="loader-bar-wrap">
+    <div id="loader-bar-fill"></div>
+  </div>
+</div>
+
+<!-- Guía visual de toque para 3 años -->
+<div id="tap-hint">👆✨</div>
+
+<!-- Controles flotantes solo con iconos -->
+<div class="hud-layer">
+  <button id="btn-switch-story" class="icon-btn" type="button" title="Ir al Pollo Pepe">🐥</button>
+
+  <div id="page-dots">
+    <button class="page-dot current" data-page="0" type="button" aria-label="Casita de Paja">🌾</button>
+    <button class="page-dot" data-page="1" type="button" aria-label="Cabaña de Madera">🪵</button>
+    <button class="page-dot" data-page="2" type="button" aria-label="Casa de Ladrillos">🧱</button>
+    <button class="page-dot" data-page="3" type="button" aria-label="Chimenea y Caldero">🔥</button>
+  </div>
+
+  <div id="top-right-controls">
+    <button id="btn-voice" class="icon-btn" type="button" aria-label="Escuchar cuento">🔊</button>
+    <button id="btn-music" class="icon-btn" type="button" aria-label="Música">🎵</button>
+  </div>
+
+  <button id="btn-prev" class="icon-btn nav-arrow" type="button" aria-label="Página anterior">◀</button>
+  <button id="btn-next" class="icon-btn nav-arrow" type="button" aria-label="Página siguiente">▶</button>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+  document.getElementById('btn-switch-story')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    location.href = '../pollo-pepe/';
+  });
+</script>
+<script type="module" src="./app.min.js"></script>
+</body>
+</html>
