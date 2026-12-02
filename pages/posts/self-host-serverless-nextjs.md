@@ -27,7 +27,7 @@ The architecture we’ll use is simple, serverless, and uses mostly managed serv
 
 Here’s a diagram to help visualize it.
 
-![Diagram](../../images/simple_nextjs.drawio.png)
+![Diagram](/images/simple_nextjs.drawio.png)
 
 ## Next.js as Lambda
 

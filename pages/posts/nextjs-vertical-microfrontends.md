@@ -135,7 +135,7 @@ const distribution = new cloudfront.Distribution(this, 'MyDistribution', {
 ```
 The architecture should look something like this:
 
-![Diagram](../../images/aws_diagram.png)
+![Diagram](/images/aws_diagram.png)
 
 **Note:** *This is a simplified version of how the architecture could be, we are not covering networking (VPCs, how to restrict ingress/egress traffic, etc.), security (WAF), identity access with IAM roles/policies or how to deploy the static assets to each S3 bucket or the CI/CD process. These aspects can vary significantly depending on your needs and are outside the scope of this post*
 

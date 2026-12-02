@@ -152,7 +152,7 @@ Let’s see what this looks like in practice. If you open DevTools and compare a
 
 ### 🐢 without streaming
 
-![Diagram](../../images/client_side_fetch.png)
+![Diagram](/images/client_side_fetch.png)
 
 In this example, everything happens one step at a time:
 
@@ -164,7 +164,7 @@ It’s all sequential — which slows things down.
 
 ### ⚡ with streaming
 
-![Diagram](../../images/streaming_fetching.png)
+![Diagram](/images/streaming_fetching.png)
 
 With streaming, we start sending the HTML right away. That allows:
 
